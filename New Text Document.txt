@@ -1,0 +1,75 @@
+import pandas as pd
+import numpy as np
+df1 = pd.read_csv(r"C:/Users/Administrator.DESKTOP-1L80TSU/Desktop/P0/Project_284/Public_Transport_Delay_Log.csv")
+df2 = pd.read_csv(r"C:/Users/Administrator.DESKTOP-1L80TSU/Desktop/P0/Project_284/Signal_Timing_Config.csv")
+df3 = pd.read_csv(r"C:/Users/Administrator.DESKTOP-1L80TSU/Desktop/P0/Project_284/Traffic_Volume_Log.csv")
+
+# DF1
+df1['scheduled_arrival_ts'] = pd.to_datetime(df1['scheduled_arrival_ts'])
+df1['actual_arrival_ts'] = pd.to_datetime(df1['actual_arrival_ts'])
+df1['date'] = pd.to_datetime(df1['date'])
+
+# DF2
+df2['effective_start_ts'] = pd.to_datetime(df2['effective_start_ts'])
+df2['effective_end_ts'] = pd.to_datetime(df2['effective_end_ts'])
+
+# DF3
+df3['timestamp_utc'] = pd.to_datetime(df3['timestamp_utc'])
+df3['date'] = pd.to_datetime(df3['date'])
+
+# ------------------------------
+# 3️⃣ Remove Duplicates
+# ------------------------------
+
+df1 = df1.drop_duplicates()
+df2 = df2.drop_duplicates()
+df3 = df3.drop_duplicates()
+
+# ------------------------------
+# 4️⃣ Feature Engineering (Datetime Features)
+# ------------------------------
+
+# DF1
+df1['scheduled_hour'] = df1['scheduled_arrival_ts'].dt.hour
+df1['actual_hour'] = df1['actual_arrival_ts'].dt.hour
+df1['day_of_week'] = df1['date'].dt.dayofweek
+
+# DF2
+df2['start_hour'] = df2['effective_start_ts'].dt.hour
+df2['start_day_of_week'] = df2['effective_start_ts'].dt.dayofweek
+df2['config_duration_minutes'] = (
+    (df2['effective_end_ts'] - df2['effective_start_ts'])
+    .dt.total_seconds() / 60
+)
+
+# DF3
+df3['hour'] = df3['timestamp_utc'].dt.hour
+df3['day_of_week'] = df3['date'].dt.dayofweek
+
+# ------------------------------
+# 5️⃣ Drop Unnecessary Columns (IDs & Raw Timestamps)
+# ------------------------------
+
+# DF1
+df1 = df1.drop(columns=['delay_id',
+                        'scheduled_arrival_ts',
+                        'actual_arrival_ts'])
+
+# DF2
+df2 = df2.drop(columns=['config_id',
+                        'effective_start_ts',
+                        'effective_end_ts'])
+
+# DF3
+df3 = df3.drop(columns=['record_id',
+                        'timestamp_utc'])
+
+# ------------------------------
+# 6️⃣ Final Shape Check
+# ------------------------------
+
+print("DF1 shape:", df1.shape)
+print("DF2 shape:", df2.shape)
+print("DF3 shape:", df3.shape)
+
+print("\nData Preprocessing Completed Successfully ✅")
